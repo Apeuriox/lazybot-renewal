@@ -93,7 +93,14 @@ public class ManageServiceImpl implements ManageService
 
         AssetDownloadUtil.avatarAbsolutePath(playerInfoDTO,true);
         if (params.getStarMoonId()!=null) {
-            AssetDownloadUtil.avatarAbsolutePathStarNoon(params.getStarMoonId(),true);
+            try{
+                AssetDownloadUtil.avatarAbsolutePathStarNoon(params.getStarMoonId(),true);
+            }
+            catch (LazybotRuntimeException lre)
+            {
+                logger.warn("starMoon avatar was found but cant be downloaded: {}",params.getStarMoonId());
+            }
+
         }
 
         return "[Lazybot] 已更新用户"+playerInfoDTO.getUsername()+"的头像缓存";
