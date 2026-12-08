@@ -66,7 +66,8 @@ public class TokenMonitor
             heads.put("Content-Type", "application/json;charset=UTF-8");
             AccessTokenDTO tokenDTO = JSON.parseObject(HttpUtil.createPost(TOKEN_URL).addHeaders(heads).body(jsonObject.toString()).execute().body(),
                     AccessTokenDTO.class);
-            logger.info("successfully created client token: {}", tokenDTO.getAccess_token());
+            logger.debug("successfully created client token: {}", tokenDTO.getAccess_token());
+            logger.info("successfully created osu client token");
             token= tokenDTO.getAccess_token();
         }
         catch (Exception e) {
