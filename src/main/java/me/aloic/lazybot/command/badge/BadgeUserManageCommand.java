@@ -15,8 +15,8 @@ import me.aloic.lazybot.util.CommandResultHandler;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-@LazybotCommandMapping({"bum"})
+@Deprecated
+//@LazybotCommandMapping({"bum"})
 @SkipLazybotCommandPreprocessing
 @Component
 public class BadgeUserManageCommand implements LazybotSlashCommand

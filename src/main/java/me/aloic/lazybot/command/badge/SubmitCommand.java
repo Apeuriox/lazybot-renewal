@@ -18,8 +18,8 @@ import me.aloic.lazybot.util.AuthorityVerifier;
 import me.aloic.lazybot.util.CommandResultHandler;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.springframework.stereotype.Component;
-
-@LazybotCommandMapping({"submit"})
+@Deprecated
+//@LazybotCommandMapping({"submit"})
 @Component
 public class SubmitCommand implements LazybotSlashCommand
 {

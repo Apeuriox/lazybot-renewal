@@ -126,20 +126,26 @@ public class BpCommand implements LazybotSlashCommand
             UserBindingPO starMoonToken = proxy.getStarMoonBinding(event);
             params = setupParameter(event,starMoonToken.getDefault_mode(),starMoonToken.getPlayer_id(), null);
             params.setSubRuleset(OsuSubruleset.getRuleset(starMoonToken.getDefault_subset()));
-            ScoreVO scoreVO = playerService.getUserBestPerformanceSingleStarMoon(params);
-            byte[] imageBytes = templateRenderer.renderScore(scoreVO, params.getVersion());
-            testOutputTool.saveImageToLocal(imageBytes);
+            testOutputTool.saveImageToLocal(
+                    RendererDistributor.renderScoreVOToImage(
+                            playerService.getUserBestPerformanceSingleStarMoon(params), params.getVersion())
+            );
         }
-        else  {
+        else
+        {
             tokenPO=proxy.getUserBinding(event);
             params = setupParameter(event,tokenPO.getDefault_mode(),tokenPO.getPlayer_id(), tokenPO.getPreferred_panel_version());
             if (params.getVersion() == 3 || commandType.equals("pbp") || commandType.equals("pb"))
-                testOutputTool.saveImageToLocal(RendererDistributor.renderPPPlusScoreToQuadraGrid(
-                        playerService.getUserBestPerformanceSinglePlus(params)));
+            {
+                testOutputTool.saveImageToLocal(
+                        RendererDistributor.renderPPPlusScoreToQuadraGrid(
+                                playerService.getUserBestPerformanceSinglePlus(params))
+                );
+            }
             else {
-                ScoreVO scoreVO = playerService.getUserBestPerformanceSingle(params);
-                byte[] imageBytes = templateRenderer.renderScore(scoreVO, params.getVersion());
-                testOutputTool.saveImageToLocal(imageBytes);
+                testOutputTool.saveImageToLocal(
+                        RendererDistributor.renderScoreVOToImage(
+                                playerService.getUserBestPerformanceSingle(params), params.getVersion()));
             }
         }
     }

@@ -11,8 +11,8 @@ import me.aloic.lazybot.shiro.event.LazybotSlashCommandEvent;
 import me.aloic.lazybot.util.CommandResultHandler;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.springframework.stereotype.Component;
-
-@LazybotCommandMapping({"cr","cd"})
+@Deprecated
+//@LazybotCommandMapping({"cr","cd"})
 @Component
 public class ChallengeRequirementCommand implements LazybotSlashCommand
 {

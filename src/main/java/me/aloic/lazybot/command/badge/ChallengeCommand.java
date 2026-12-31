@@ -13,7 +13,8 @@ import me.aloic.lazybot.util.CommandResultHandler;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.springframework.stereotype.Component;
 
-@LazybotCommandMapping({"challenge","cl"})
+@Deprecated
+//@LazybotCommandMapping({"challenge","cl"})
 @Component
 public class ChallengeCommand implements LazybotSlashCommand
 {

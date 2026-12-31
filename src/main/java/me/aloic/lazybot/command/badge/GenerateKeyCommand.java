@@ -18,8 +18,9 @@ import me.aloic.lazybot.util.CommandResultHandler;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-@LazybotCommandMapping({"genkey"})
+@Deprecated
+//
+//@LazybotCommandMapping({"genkey"})
 @Component
 public class GenerateKeyCommand implements LazybotSlashCommand
 {

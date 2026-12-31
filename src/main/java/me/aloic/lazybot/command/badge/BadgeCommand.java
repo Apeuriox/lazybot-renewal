@@ -16,7 +16,9 @@ import me.aloic.lazybot.util.CommandResultHandler;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.springframework.stereotype.Component;
 
-@LazybotCommandMapping({"badge"})
+@Deprecated
+//im planning disable all badge commands since it is kinda useless and poorly coded
+//@LazybotCommandMapping({"badge"})
 @Component
 public class BadgeCommand implements LazybotSlashCommand
 {
