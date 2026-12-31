@@ -862,7 +862,13 @@ public class PlayerServiceImpl implements PlayerService
 
     @Override
     public ProfileInfo profile(ProfileParameter params) throws Exception {
-        PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(getTargetPlayerInfoDTO(params));
+        return profile(params, null);
+    }
+
+    @Override
+    public ProfileInfo profile(ProfileParameter params, UserBindingPO requesterBinding) throws Exception {
+        DataExtractor.PlayerInfoWithBinding target = getTargetPlayerInfoWithBinding(params, requesterBinding);
+        PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(target.player());
         ProfileCustomizationPO customizationPO=customizationMapper.selectById(playerInfoVO.getId());
         playerInfoVO.setMode(params.getMode());
         List<ScoreLazerDTO> scoreDTOS=dataExtractor.extractUserBestScoreList(String.valueOf(playerInfoVO.getId()), 6, 0, params.getMode());
@@ -888,7 +894,7 @@ public class PlayerServiceImpl implements PlayerService
             playerInfoVO.setProfileBackgroundUrl(defaultBackground);
             theme=ProfileLightTheme.createInstance(192);
         }
-        UserBindingPO userToken = userBindingMapper.selectByOsuUserId("bancho", playerInfoVO.getId());
+        UserBindingPO userToken = target.binding();
         if (userToken!=null) params.setLazybotId(userToken.getId());
         List<BadgeUserShowcasePO> badges = badgeMapper.selectByUserId(params.getLazybotId());
 
@@ -1047,6 +1053,15 @@ public class PlayerServiceImpl implements PlayerService
         if (params.getPlayerName()==null || params.getPlayerName().isEmpty()) playerInfoDTO = dataExtractor.extractPlayerInfoDTO(params.getPlayerId(),params.getMode());
         else playerInfoDTO = dataExtractor.extractPlayerInfoDTO(params.getPlayerName().trim(),params.getMode());
         return playerInfoDTO;
+    }
+
+    private DataExtractor.PlayerInfoWithBinding getTargetPlayerInfoWithBinding(LazybotCommandParameter params,
+                                                                              UserBindingPO knownBinding)
+    {
+        if (params.getPlayerName() == null || params.getPlayerName().isEmpty()) {
+            return dataExtractor.extractPlayerInfoWithBinding(params.getPlayerId(), params.getMode(), knownBinding);
+        }
+        return dataExtractor.extractPlayerInfoWithBinding(params.getPlayerName().trim(), params.getMode(), knownBinding);
     }
 
     private PPPlusScore setupPlusScore(ScoreVO scoreVO) throws RosuFFI.FFIException

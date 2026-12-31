@@ -3,6 +3,7 @@ package me.aloic.lazybot.osu.service;
 import desu.life.RosuFFI;
 import me.aloic.lazybot.entity.command.*;
 import me.aloic.lazybot.entity.vo.ThumbnailClassicalVO;
+import me.aloic.lazybot.osu.dao.entity.po.UserBindingPO;
 import me.aloic.lazybot.osu.dao.entity.vo.MapPerformanceAnalysis;
 import me.aloic.lazybot.osu.dao.entity.vo.*;
 import me.aloic.lazybot.parameter.*;
@@ -71,6 +72,11 @@ public interface PlayerService
     AddScorePlus addScoreForPerformancePlus(ScoreParameter params);
 
     ProfileInfo profile(ProfileParameter params) throws Exception;
+
+    /**
+     * @param requesterBinding 命令入口已查询到的请求者绑定，可避免 profile 内部重复查询
+     */
+    ProfileInfo profile(ProfileParameter params, UserBindingPO requesterBinding) throws Exception;
 
     String nameToId(NameToIdParameter params) throws Exception;
 

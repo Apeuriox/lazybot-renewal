@@ -51,13 +51,6 @@ public class DataExtractor
     private final UserBindingMapper userBindingMapper;
     private final AvatarCacheService avatarCacheService;
 
-    /**
-     * 根据用户名和模式获取用户信息
-     * @param playerName 用户名
-     * @param mode 模式字符
-     * @return 玩家信息DTO对象
-     */
-
     public DataExtractor(ApiRequestExecutor apiRequestExecutor,
                          PlayerStatsWatchManager playerStatsWatchManager,
                          UserBindingMapper userBindingMapper,
@@ -68,8 +61,23 @@ public class DataExtractor
         this.userBindingMapper = userBindingMapper;
         this.avatarCacheService = avatarCacheService;
     }
+    /**
+     * 根据用户名和模式获取用户信息
+     * @param playerName 用户名
+     * @param mode 模式 (String)
+     * @return 玩家信息DTO对象
+     */
 
     public PlayerInfoDTO extractPlayerInfoDTO(String playerName, String mode)
+    {
+        return extractPlayerInfoWithBinding(playerName, mode, null).player();
+    }
+
+    /**
+     * 查询玩家信息，并返回本次查询实际使用的绑定记录。
+     * 调用方已有同一玩家的绑定时可通过 knownBinding 传入，避免重复查询。
+     */
+    public PlayerInfoWithBinding extractPlayerInfoWithBinding(String playerName, String mode, UserBindingPO knownBinding)
     {
         try{
             PlayerInfoDTO playerInfoDTO = apiRequestExecutor.execute(
@@ -83,14 +91,16 @@ public class DataExtractor
             if(playerInfoDTO.getId()==null) {
                 throw new LazybotRuntimeException("没这B人: " + playerName);
             }
-            UserBindingPO tokenPO = userBindingMapper.selectByOsuUserId("bancho", playerInfoDTO.getId());
+            UserBindingPO tokenPO = resolveBinding(playerInfoDTO.getId(), knownBinding);
             observeBoundPlayerActivity(playerInfoDTO, mode, tokenPO);
-            return checkCachedAvatar(playerInfoDTO, tokenPO);
+            return new PlayerInfoWithBinding(checkCachedAvatar(playerInfoDTO, tokenPO), tokenPO);
         }
         catch (LazybotNotFoundException e) {
             throw new LazybotRuntimeException("没这B人: " + playerName);
         }
     }
+
+    public record PlayerInfoWithBinding(PlayerInfoDTO player, UserBindingPO binding) { }
 
     /**
      * 根据用户名和玩家在 osu! 设置的默认模式获取用户信息。
@@ -180,6 +190,13 @@ public class DataExtractor
      */
 
     public PlayerInfoDTO extractPlayerInfoDTO(Integer playerId, String mode) {
+        return extractPlayerInfoWithBinding(playerId, mode, null).player();
+    }
+
+    /**
+     * 按 osu! 玩家 ID 查询，并返回本次查询实际使用的绑定记录。
+     */
+    public PlayerInfoWithBinding extractPlayerInfoWithBinding(Integer playerId, String mode, UserBindingPO knownBinding) {
        try{
            PlayerInfoDTO playerInfoDTO = apiRequestExecutor.execute(
                    URLBuildUtil.buildURLOfPlayerInfo(playerId,mode),
@@ -190,13 +207,22 @@ public class DataExtractor
            if(playerInfoDTO.getId()==null) {
                throw new LazybotRuntimeException("没这B人: " + playerId);
            }
-           UserBindingPO tokenPO = userBindingMapper.selectByOsuUserId("bancho", playerId);
+           UserBindingPO tokenPO = resolveBinding(playerInfoDTO.getId(), knownBinding);
            observeBoundPlayerActivity(playerInfoDTO, mode, tokenPO);
-           return checkCachedAvatar(playerInfoDTO, tokenPO);
+           return new PlayerInfoWithBinding(checkCachedAvatar(playerInfoDTO, tokenPO), tokenPO);
        }
        catch (LazybotNotFoundException e) {
            throw new LazybotRuntimeException("没这B人: " + playerId);
        }
+    }
+
+    private UserBindingPO resolveBinding(Integer osuPlayerId, UserBindingPO knownBinding)
+    {
+        if (knownBinding != null && osuPlayerId != null
+                && osuPlayerId.equals(knownBinding.getPlayer_id())) {
+            return knownBinding;
+        }
+        return userBindingMapper.selectByOsuUserId("bancho", osuPlayerId);
     }
 
     public PlayerInfoDTO checkCachedAvatar(PlayerInfoDTO playerInfoDTO, UserBindingPO tokenPO)

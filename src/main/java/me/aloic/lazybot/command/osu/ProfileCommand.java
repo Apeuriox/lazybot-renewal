@@ -62,23 +62,25 @@ public class ProfileCommand implements LazybotSlashCommand
         params.validateParams();
         CommandResultHandler.uploadImageToDiscord(event,
                 RendererDistributor.renderProfileInfo(
-                playerService.profile(params)));
+                playerService.profile(params, tokenPO)));
     }
 
     @Override
     public void execute(Bot bot, LazybotSlashCommandEvent event) throws Exception
     {
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
         CommandResultHandler.uploadImageToOnebot(bot,event,
                 RendererDistributor.renderProfileInfo(
-                playerService.profile(setupParameter(event, proxy.getUserBinding(event))))
+                playerService.profile(setupParameter(event, tokenPO), tokenPO))
         );
     }
 
     @Override
     public void execute(LazybotSlashCommandEvent event) throws Exception
     {
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
         testOutputTool.saveImageToLocal(RendererDistributor.renderProfileInfo(
-                playerService.profile(setupParameter(event, proxy.getUserBinding(event))))
+                playerService.profile(setupParameter(event, tokenPO), tokenPO))
         );
     }
     private ProfileParameter setupParameter(LazybotSlashCommandEvent event, UserBindingPO tokenPO)
