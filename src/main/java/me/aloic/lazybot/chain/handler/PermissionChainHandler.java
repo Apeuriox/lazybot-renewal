@@ -7,6 +7,7 @@ import me.aloic.lazybot.chain.model.CommandHandlerChain;
 import me.aloic.lazybot.command.LazybotSlashCommand;
 import me.aloic.lazybot.exception.LazybotRuntimeException;
 import me.aloic.lazybot.shiro.event.LazybotSlashCommandEvent;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import java.util.List;
 
 
 @Component
+@ConditionalOnProperty(prefix = "lazybot.permission", name = "enabled", havingValue = "true")
 @Slf4j
 @Order(0)
 public class PermissionChainHandler implements CommandHandlerInterface {
@@ -25,6 +27,7 @@ public class PermissionChainHandler implements CommandHandlerInterface {
     public PermissionChainHandler(PermissionService permissionService)
     {
         this.permissionService = permissionService;
+        log.info("权限检查已启用 (lazybot.permission.enabled=true)");
     }
 
     @Override
