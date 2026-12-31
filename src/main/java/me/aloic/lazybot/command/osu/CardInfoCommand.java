@@ -9,6 +9,7 @@ import me.aloic.lazybot.entity.CommandHelp;
 import me.aloic.lazybot.entity.CommandParameter;
 import me.aloic.lazybot.entity.CommandSummary;
 import me.aloic.lazybot.graphics.service.RasterizationService;
+import me.aloic.lazybot.osu.dao.entity.po.UserBindingPO;
 import me.aloic.lazybot.osu.dao.entity.vo.PlayerDailyDelta;
 import me.aloic.lazybot.osu.dao.entity.vo.PlayerInfoVO;
 import me.aloic.lazybot.osu.service.PlayerService;
@@ -75,8 +76,9 @@ public class CardInfoCommand implements LazybotSlashCommand
 
     private byte[] renderCardInfo(LazybotSlashCommandEvent event) throws Exception
     {
-        CardInfoParameter params = CardInfoParameter.setupParameter(event, proxy.getUserBinding(event));
-        PlayerInfoVO info = playerService.getPlayerInfoVO(params);
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
+        CardInfoParameter params = CardInfoParameter.setupParameter(event, tokenPO);
+        PlayerInfoVO info = playerService.getPlayerInfoVO(params, tokenPO);
         PlayerDailyDelta delta = playerStatisticsService.resolveDailyDelta(info, params.getLookbackDays());
         int[] rgb = ColorUtils.getDominantColorColorThief(new File(info.getAvatarUrl()));
         return rasterizationService.renderToCardInfo(info, delta, CardInfoColorPalette.fromRgb(rgb));

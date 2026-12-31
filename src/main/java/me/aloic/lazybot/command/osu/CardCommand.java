@@ -62,32 +62,34 @@ public class CardCommand implements LazybotSlashCommand
                 OsuMode.getMode(OptionMappingTool.getOptionOrDefault(event.getOption("mode"), String.valueOf(tokenPO.getDefault_mode()))).getDescribe());
         params.validateParams();
         CommandResultHandler.uploadImageToDiscord(event,
-                RendererDistributor.renderPlayerInfoVOToCard(playerService.getPlayerInfoVO(params)));
+                RendererDistributor.renderPlayerInfoVOToCard(playerService.getPlayerInfoVO(params, tokenPO)));
     }
 
     @Override
     public void execute(Bot bot, LazybotSlashCommandEvent event) throws Exception
     {
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
         if (event.getScorePanelVersion()==1)
 
             CommandResultHandler.uploadImageToOnebot(bot,event,
-                    RendererDistributor.renderPlayerInfoVOToCard(playerService.getPlayerInfoVO(setupParameterGeneral(event, proxy.getUserBinding(event)))));
+                    RendererDistributor.renderPlayerInfoVOToCard(playerService.getPlayerInfoVO(setupParameterGeneral(event, tokenPO), tokenPO)));
         else
         {
             CommandResultHandler.uploadImageToOnebot(bot,event,
-                    RendererDistributor.renderMoelleuxCard(playerService.cardMoelleux(setupParameter(event, proxy.getUserBinding(event)))));
+                    RendererDistributor.renderMoelleuxCard(playerService.cardMoelleux(setupParameter(event, tokenPO), tokenPO)));
         }
     }
 
     @Override
     public void execute(LazybotSlashCommandEvent event) throws Exception
     {
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
         if (event.getScorePanelVersion()==1)
             testOutputTool.saveImageToLocal(
-                    RendererDistributor.renderPlayerInfoVOToCard(playerService.getPlayerInfoVO(setupParameterGeneral(event, proxy.getUserBinding(event)))));
+                    RendererDistributor.renderPlayerInfoVOToCard(playerService.getPlayerInfoVO(setupParameterGeneral(event, tokenPO), tokenPO)));
         else
             testOutputTool.saveImageToLocal(
-                    RendererDistributor.renderMoelleuxCard(playerService.cardMoelleux(setupParameter(event, proxy.getUserBinding(event)))));
+                    RendererDistributor.renderMoelleuxCard(playerService.cardMoelleux(setupParameter(event, tokenPO), tokenPO)));
     }
 
     public static CardMoelleuxParameter setupParameter(LazybotSlashCommandEvent event, UserBindingPO tokenPO)

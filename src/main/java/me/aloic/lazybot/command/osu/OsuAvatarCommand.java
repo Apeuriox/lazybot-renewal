@@ -63,23 +63,25 @@ public class OsuAvatarCommand implements LazybotSlashCommand
         params.validateParams();
         CommandResultHandler.uploadImageToDiscord(event,
                 RendererDistributor.renderOsuAvatar(
-                        playerService.getPlayerInfoVO(params),0));
+                        playerService.getPlayerInfoVO(params, tokenPO),0));
     }
 
     @Override
     public void execute(Bot bot, LazybotSlashCommandEvent event) throws Exception
     {
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
         CommandResultHandler.uploadImageToOnebot(bot,event,
                 RendererDistributor.renderOsuAvatar(
-                        playerService.getPlayerInfoVO(setupParameter(event, proxy.getUserBinding(event))),event.getScorePanelVersion()));
+                        playerService.getPlayerInfoVO(setupParameter(event, tokenPO), tokenPO),event.getScorePanelVersion()));
     }
 
     @Override
     public void execute(LazybotSlashCommandEvent event) throws Exception
     {
-            testOutputTool.saveImageToLocal(
-                    RendererDistributor.renderOsuAvatar(
-                            playerService.getPlayerInfoVO(setupParameter(event, proxy.getUserBinding(event))),event.getScorePanelVersion()));
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
+        testOutputTool.saveImageToLocal(
+                RendererDistributor.renderOsuAvatar(
+                        playerService.getPlayerInfoVO(setupParameter(event, tokenPO), tokenPO),event.getScorePanelVersion()));
     }
     private GeneralParameter setupParameter(LazybotSlashCommandEvent event, UserBindingPO tokenPO)
     {

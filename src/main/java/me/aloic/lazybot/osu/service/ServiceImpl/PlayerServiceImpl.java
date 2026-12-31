@@ -684,14 +684,26 @@ public class PlayerServiceImpl implements PlayerService
 
     @Override
     public PlayerInfoVO getPlayerInfoVO(GeneralParameter params) {
-        PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(getTargetPlayerInfoDTO(params));
+        return getPlayerInfoVO(params, null);
+    }
+
+    @Override
+    public PlayerInfoVO getPlayerInfoVO(GeneralParameter params, UserBindingPO requesterBinding) {
+        PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(
+                getTargetPlayerInfoWithBinding(params, requesterBinding).player());
         playerInfoVO.setMode(params.getMode());
         return playerInfoVO;
     }
     @Override
     public MoelleuxCard cardMoelleux(CardMoelleuxParameter params) throws Exception {
+        return cardMoelleux(params, null);
+    }
+
+    @Override
+    public MoelleuxCard cardMoelleux(CardMoelleuxParameter params, UserBindingPO requesterBinding) throws Exception {
         if (!Objects.equals(params.getMode(), "osu")) throw new LazybotRuntimeException("此样式仅支持osu模式，请输入/card &使用老版样式");
-        PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(getTargetPlayerInfoDTO(params));
+        PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(
+                getTargetPlayerInfoWithBinding(params, requesterBinding).player());
         playerInfoVO.setMode(params.getMode());
         PPPlusPerformance performance;
         try{
@@ -737,8 +749,13 @@ public class PlayerServiceImpl implements PlayerService
 
     @Override
     public MoelleuxCard cardMoelleuxTrimmed(CardMoelleuxParameter params) throws Exception {
+        return cardMoelleuxTrimmed(params, null);
+    }
+
+    @Override
+    public MoelleuxCard cardMoelleuxTrimmed(CardMoelleuxParameter params, UserBindingPO requesterBinding) throws Exception {
         if (!Objects.equals(params.getMode(), "osu")) throw new LazybotRuntimeException("此样式仅支持osu模式");
-        PlayerInfoDTO player = getTargetPlayerInfoDTO(params);
+        PlayerInfoDTO player = getTargetPlayerInfoWithBinding(params, requesterBinding).player();
         PlayerInfoVO playerInfoVO = OsuToolsUtil.setupPlayerInfoVO(player);
         playerInfoVO.setMode(params.getMode());
         PPPlusPerformance performance;

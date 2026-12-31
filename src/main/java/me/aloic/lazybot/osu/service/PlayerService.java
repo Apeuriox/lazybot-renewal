@@ -61,9 +61,18 @@ public interface PlayerService
 
     PlayerInfoVO getPlayerInfoVO(GeneralParameter params) throws Exception;
 
+    /**
+     * @param requesterBinding 命令入口已查询到的请求者绑定，用于避免重复查询绑定
+     */
+    PlayerInfoVO getPlayerInfoVO(GeneralParameter params, UserBindingPO requesterBinding) throws Exception;
+
     MoelleuxCard cardMoelleux(CardMoelleuxParameter params) throws Exception;
 
+    MoelleuxCard cardMoelleux(CardMoelleuxParameter params, UserBindingPO requesterBinding) throws Exception;
+
     MoelleuxCard cardMoelleuxTrimmed(CardMoelleuxParameter params) throws Exception;
+
+    MoelleuxCard cardMoelleuxTrimmed(CardMoelleuxParameter params, UserBindingPO requesterBinding) throws Exception;
 
     PerformancePlusProfile getPerformancePlusPlayerInfo(GeneralParameter params) throws Exception;
 

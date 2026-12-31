@@ -58,18 +58,20 @@ public class TrimmedCardCommand implements LazybotSlashCommand
     @Override
     public void execute(Bot bot, LazybotSlashCommandEvent event) throws Exception
     {
-        CardMoelleuxParameter params = CardCommand.setupParameter(event, proxy.getUserBinding(event));
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
+        CardMoelleuxParameter params = CardCommand.setupParameter(event, tokenPO);
         CommandResultHandler.uploadImageToOnebot(bot, event,
-                RendererDistributor.renderMMoelleuxCardTrimmed(playerService.cardMoelleuxTrimmed(params),2)
+                RendererDistributor.renderMMoelleuxCardTrimmed(playerService.cardMoelleuxTrimmed(params, tokenPO),2)
         );
     }
 
     @Override
     public void execute(LazybotSlashCommandEvent event) throws Exception
     {
-        CardMoelleuxParameter params = CardCommand.setupParameter(event, proxy.getUserBinding(event));
+        UserBindingPO tokenPO = proxy.getUserBinding(event);
+        CardMoelleuxParameter params = CardCommand.setupParameter(event, tokenPO);
         testOutputTool.saveImageToLocal(
-                RendererDistributor.renderMMoelleuxCardTrimmed(playerService.cardMoelleuxTrimmed(params),2));
+                RendererDistributor.renderMMoelleuxCardTrimmed(playerService.cardMoelleuxTrimmed(params, tokenPO),2));
     }
 
 
